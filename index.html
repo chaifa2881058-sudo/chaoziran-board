@@ -138,6 +138,45 @@
       .item-body li::marker { color: var(--accent); }
       .imglink { font-size: 13px; }
 
+      /* ---------- modular layout ---------- */
+      .lede { border: 1px solid var(--border); border-left: 3px solid var(--amber); background: var(--surface); border-radius: 0 10px 10px 0; padding: 14px 18px; margin: 0 0 20px; }
+      .lede-k { color: var(--amber); font-size: 12px; letter-spacing: .18em; font-weight: 700; display: block; margin-bottom: 4px; }
+      .lede p { margin: 0; color: var(--dim); font-size: 15px; line-height: 1.9; }
+      .keypoints { border: 1px solid var(--border-strong); background: var(--surface-2); border-radius: 12px; padding: 20px 22px 10px; margin: 22px 0 6px; scroll-margin-top: 84px; }
+      .kp-head { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 6px; }
+      .kp-badge { background: var(--accent); color: #06130a; font-weight: 700; font-size: 12px; padding: 2px 10px; border-radius: 999px; flex: none; }
+      .kp-title { font-size: 19px; margin: 0; font-weight: 700; }
+      .kp-intro { color: var(--dim); margin: 10px 0 2px; font-size: 14.5px; }
+      .kp-intro p { margin: 6px 0; }
+      .kp-list { margin: 6px 0 10px; padding: 0; list-style: none; counter-reset: kp; }
+      .kp-list li { counter-increment: kp; position: relative; padding: 10px 0 10px 40px; color: #d3e2d3; line-height: 1.85; font-size: 14.5px; }
+      .kp-list li + li { border-top: 1px dashed var(--border); }
+      .kp-list li::before { content: counter(kp); position: absolute; left: 0; top: 10px; width: 26px; height: 26px; border-radius: 8px; background: var(--surface-3); border: 1px solid var(--border-strong); color: var(--accent-bright); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+      .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 2px; align-items: center; }
+      .toc-k { color: var(--faint); font-size: 12.5px; letter-spacing: .14em; margin-right: 2px; }
+      .toc-chip { border: 1px solid var(--border-strong); border-radius: 999px; padding: 4px 13px; font-size: 13px; color: var(--text); background: var(--surface); }
+      .toc-chip:hover { border-color: var(--accent); color: var(--accent-bright); text-decoration: none; }
+      .mod-head { display: flex; align-items: center; gap: 12px; margin: 36px 0 14px; scroll-margin-top: 84px; }
+      .mod-no { flex: none; width: 34px; height: 34px; border-radius: 9px; background: var(--accent); color: #06130a; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+      .mod-title { font-size: 22px; margin: 0; font-weight: 700; }
+      .mod-count { margin-left: auto; color: var(--faint); font-size: 12.5px; flex: none; }
+      .mod-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px 14px; margin: 0 0 14px; }
+      .mod-card .item-title { margin-top: 0; }
+      .src-inline { font-size: .92em; white-space: nowrap; border-bottom: 1px dotted var(--accent); }
+      .linkrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px dashed var(--border); margin-top: 14px; padding-top: 12px; }
+      .linkrow-k { color: var(--faint); font-size: 12px; letter-spacing: .12em; }
+      .linkchip { border: 1px solid var(--border-strong); background: var(--surface-3); color: var(--accent); border-radius: 999px; padding: 3px 12px; font-size: 12.5px; font-weight: 600; }
+      .linkchip:hover { border-color: var(--accent); text-decoration: none; }
+      .linkrow-more { color: var(--faint); font-size: 12px; }
+      .sig-src { display: inline-block; border: 1px solid var(--border-strong); border-radius: 999px; padding: 3px 12px; background: var(--surface-3); font-weight: 600; }
+      .sig-src:hover { border-color: var(--accent); text-decoration: none; }
+      @media (max-width: 560px) {
+        .mod-card { padding: 16px 16px 12px; }
+        .keypoints { padding: 16px 16px 6px; }
+        .mod-title { font-size: 19px; }
+        .kp-list li { padding-left: 36px; }
+      }
+
       .quotes { margin-top: 22px; }
       blockquote.quote {
         margin: 14px 0; padding: 16px 20px;
@@ -285,10 +324,37 @@ const SIGNALS=[{"topic": "抖音官方S13魔盒「兰-瑰宴曳影」时装爆�
           return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
         });
       }
+      var LINKBUF = [];
       function linkify(text) {
         return esc(text).replace(/https?:\/\/[^\s）)】」]+/g, function (u) {
-          return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + "</a>";
+          LINKBUF.push(u);
+          return '<a class="src-inline" href="' + u + '" target="_blank" rel="noopener noreferrer">原文 ↗</a>';
         });
+      }
+      function domainLabel(u) {
+        var host = "";
+        try { host = new URL(u.replace(/&amp;/g, "&")).hostname.replace(/^www\./, ""); } catch (e) { return "外部链接"; }
+        var map = {
+          "taptap.cn": "TapTap", "bilibili.com": "B站", "233leyuan.com": "233乐园",
+          "nadianshi.com": "游戏那点事", "3839.com": "好游快爆", "4399.cn": "4399", "a.4399.cn": "4399",
+          "sina.com.cn": "新浪", "finance.sina.com.cn": "新浪财经", "k.sina.com.cn": "新浪",
+          "sohu.com": "搜狐", "ifeng.com": "凤凰网", "finance.ifeng.com": "凤凰网财经",
+          "nbd.com.cn": "每日经济新闻", "xueqiu.com": "雪球", "guandian.hk": "观点网", "webkit.guandian.hk": "观点网",
+          "gamethk.com": "游戏智库", "chinaknowledge.com": "China Knowledge", "storelift.net": "Storelift",
+          "youxiabc.com": "游侠网", "douyin.com": "抖音", "xiaohongshu.com": "小红书", "kuaishou.com": "快手"
+        };
+        return map[host] || host;
+      }
+      function linkRowHtml() {
+        var seen = {}, urls = [];
+        LINKBUF.forEach(function (u) { if (!seen[u]) { seen[u] = 1; urls.push(u); } });
+        if (!urls.length) return "";
+        var h = '<div class="linkrow"><span class="linkrow-k">相关链接</span>';
+        urls.slice(0, 6).forEach(function (u) {
+          h += '<a class="linkchip" href="' + u + '" target="_blank" rel="noopener noreferrer">' + esc(domainLabel(u)) + " ↗</a>";
+        });
+        if (urls.length > 6) h += '<span class="linkrow-more">共 ' + urls.length + " 条</span>";
+        return h + "</div>";
       }
       function fmtDate(dstr) {
         if (!dstr) return "";
@@ -379,10 +445,11 @@ const SIGNALS=[{"topic": "抖音官方S13魔盒「兰-瑰宴曳影」时装爆�
             "<p>预计 " + esc(fmtDate(iss.publish_date)) + " 发布，出刊后本页同步更新。</p></div>";
           return;
         }
+        var numerals = ["一", "二", "三", "四", "五", "六", "七", "八"];
         var h = "";
         h += '<p class="art-kicker">第 ' + iss.issue_no + " 期 · 覆盖 " + esc(fmtRange(iss.cover_start, iss.cover_end)) + " · " + esc(fmtDate(iss.publish_date)) + " 发布</p>";
         h += '<h2 class="art-headline serif">' + esc(iss.headline) + "</h2>";
-        if (iss.subheadline) h += '<p class="art-sub">' + esc(iss.subheadline) + "</p>";
+        if (iss.subheadline) h += '<div class="lede"><span class="lede-k">本期导读</span><p>' + esc(iss.subheadline) + "</p></div>";
         var cov = COVERS[iss.issue_no];
         if (cov) h += '<figure class="cover-figure"><img src="' + cov.src + '" alt="' + esc(cov.alt) + '" onerror="this.closest(\'figure\').style.display=\'none\'" /><figcaption>' + esc(cov.cap) + "</figcaption></figure>";
         h += '<div class="art-facts">';
@@ -391,29 +458,67 @@ const SIGNALS=[{"topic": "抖音官方S13魔盒「兰-瑰宴曳影」时装爆�
         h += '<div class="fact"><p class="k">覆盖周期</p><p class="v tnum">' + esc(iss.cover_start) + " — " + esc(iss.cover_end) + "</p></div>";
         h += "</div>";
         if (iss.sentiment) h += '<div class="sentiment-line"><b>舆情定性：</b>' + esc(iss.sentiment) + "</div>";
-        if (iss.sections && iss.sections.length) h += '<p class="read-hint">全文共 ' + iss.sections.length + ' 节，第一节点开，其余点标题展开阅读。</p>';
 
-        var numerals = ["一", "二", "三", "四", "五", "六", "七", "八"];
-        iss.sections.forEach(function (sec, si) {
-          h += '<details class="section"' + (si === 0 ? " open" : "") + '><summary class="section-head"><span class="section-no">' + (numerals[si] || si + 1) + "</span>" +
-            '<span class="section-title serif">' + esc(sec.title) + "</span></summary>";
-          sec.items.forEach(function (it) {
-            var sameAsSection = it.title === sec.title;
-            h += '<div class="item">' + (sameAsSection ? "" : '<h4 class="item-title">' + esc(it.title) + "</h4>") +
-              '<div class="item-body">' + bodyHtml(it.body) + "</div></div>";
+        /* ---- keypoints module: first section (本周要点) becomes the highlight module ---- */
+        var sections = iss.sections || [];
+        var kpSection = (sections.length && sections[0].title === "本周要点") ? sections[0] : null;
+        var toc = [];
+        if (kpSection) toc.push({ id: "m-kp", label: "重点速览" });
+        sections.forEach(function (sec, si) {
+          if (kpSection && si === 0) return;
+          toc.push({ id: "m-s" + si, label: sec.title });
+        });
+        if (iss.quotes && iss.quotes.length) toc.push({ id: "m-quotes", label: "评论区高赞" });
+
+        if (kpSection) {
+          var intro = [], points = [];
+          kpSection.items.forEach(function (it) {
+            String(it.body || "").split("\n").forEach(function (raw) {
+              var line = raw.trim();
+              if (!line) return;
+              if (line.indexOf("·") === 0 || line.indexOf("•") === 0) points.push(line.slice(1).trim());
+              else if (line.indexOf("配图：") !== 0) intro.push(line);
+            });
           });
-          h += "</details>";
+          h += '<section class="keypoints" id="m-kp"><div class="kp-head"><span class="kp-badge">重点速览</span><h3 class="kp-title serif">先看这 ' + points.length + " 条</h3></div>";
+          if (intro.length) h += '<div class="kp-intro">' + intro.map(function (t) { return "<p>" + linkify(t) + "</p>"; }).join("") + "</div>";
+          if (points.length) {
+            h += '<ol class="kp-list">';
+            points.forEach(function (p) { h += "<li>" + linkify(p) + "</li>"; });
+            h += "</ol>";
+          }
+          h += "</section>";
+        }
+
+        if (toc.length > 1) {
+          h += '<nav class="toc" aria-label="本期目录"><span class="toc-k">本期模块</span>';
+          toc.forEach(function (t) { h += '<a class="toc-chip" href="#' + t.id + '">' + esc(t.label) + "</a>"; });
+          h += "</nav>";
+        }
+
+        /* ---- content modules: one header band + one card per item ---- */
+        sections.forEach(function (sec, si) {
+          if (kpSection && si === 0) return;
+          h += '<div class="mod-head" id="m-s' + si + '"><span class="mod-no">' + (numerals[si] || si + 1) + '</span>' +
+            '<h3 class="mod-title serif">' + esc(sec.title) + '</h3><span class="mod-count">' + sec.items.length + " 条</span></div>";
+          sec.items.forEach(function (it) {
+            LINKBUF.length = 0;
+            var body = bodyHtml(it.body);
+            var lr = linkRowHtml();
+            var sameAsSection = it.title === sec.title;
+            h += '<article class="mod-card">' + (sameAsSection ? "" : '<h4 class="item-title">' + esc(it.title) + "</h4>") +
+              '<div class="item-body">' + body + "</div>" + lr + "</article>";
+          });
         });
 
         if (iss.quotes && iss.quotes.length) {
-          h += '<div class="quotes section"><div class="section-head static"><span class="section-no">◆</span><h3 class="section-title serif">评论区高赞</h3></div>';
+          h += '<div class="mod-head" id="m-quotes"><span class="mod-no">◆</span><h3 class="mod-title serif">评论区高赞</h3><span class="mod-count">' + iss.quotes.length + " 条</span></div>";
           iss.quotes.forEach(function (q) {
             h += '<blockquote class="quote"><p>「' + esc(q.text) + "」</p><footer><span>" + esc(q.platform) + "</span>" +
               (q.likes && q.likes !== "—" ? '<span class="likes">' + esc(q.likes) + "</span>" : "") +
               (q.url ? '<a href="' + esc(q.url) + '" target="_blank" rel="noopener noreferrer">原文 ↗</a>' : "") +
               "</footer></blockquote>";
           });
-          h += "</div>";
         }
         if (iss.notes) h += '<div class="notes-box"><b>风险定性</b>　' + esc(iss.notes.replace(/^风险定性（原文）：/, "")) + "</div>";
         el.innerHTML = h;
